@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Con Me</title>
+<meta name="claude:search" content="Con Me is a daily game about spotting a scam. Each day brings one seller, the same for everyone, who may be honest or a crook. Tap four questions, check the answers against the facts, then pay or walk away, and build a streak to share. Black page with bone-white text, a red band, drawn characters, a listing card and a chat. Also: scam game, bluffing game, daily puzzle like Wordle.">
+<meta name="description" content="One new seller a day. Ask four questions, catch the lies, then pay or walk away. Can you spot the crook?">
+<meta property="og:title" content="Con Me">
+<meta property="og:description" content="One new seller a day. Ask four questions, catch the lies, then pay or walk away. Can you spot the crook?">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ff4530'/%3E%3Cpath d='M7 13h18v4H7z' fill='%230a0a0a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Bowlby+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--ink:#f3ede2;--panel:#171717;--soft:#262626;--red:#ff4530;--stub:#f3ede2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,4vw,36px)}h3{margin:0 0 6px;font-size:17px}
+p{margin:0}
+header,main{max-width:1120px;margin:auto;padding:16px max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;padding-bottom:0}
+header p{flex:1 1 260px;max-width:52ch}
+#stats{display:flex;gap:28px}#streak{color:var(--red)}.num{font-size:26px;font-variant-numeric:tabular-nums}.stat span{display:block;font-size:14px}
+main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#listing{background:var(--stub);color:var(--bg);border-radius:14px;padding:16px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;
+  -webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+#listing h2{font-size:24px}#listing p{white-space:pre-line}#price span{display:block;font:600 14px/1.3 Archivo,system-ui,sans-serif}#price{align-self:center;border-left:2px dashed var(--bg);padding-left:16px}
+#facts ul{margin:0;padding-left:20px}#facts li{margin:4px 0}
+#chat{background:var(--panel);border:1px solid #2e2e2e;border-radius:18px;overflow:hidden}
+#who{display:flex;gap:12px;align-items:end;padding:10px 16px 0;background:var(--red);color:var(--bg)}
+#who svg{width:104px;flex:none;display:block}#who div{padding-bottom:14px}#who b{font-size:20px}
+#log{padding:16px;display:flex;flex-direction:column;gap:8px}
+#log p{max-width:86%;padding:9px 14px;border-radius:16px;background:var(--soft);align-self:start}
+#log p.me{align-self:end;background:var(--ink);color:var(--bg)}
+#asks,#end{padding:0 16px 14px;display:grid;gap:8px}#end{padding-top:20px;gap:14px}
+#asks div{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.row{display:flex;flex-wrap:wrap;gap:10px;padding:0 16px 16px}.row button{flex:1}#end .row{padding:0}
+button{font:800 16px/1.2 Archivo,system-ui,sans-serif;min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:inherit;cursor:pointer}
+#asks button{font-weight:600;text-align:left;border-color:transparent;background:var(--soft)}#asks button:hover{border-color:var(--ink)}
+button.main{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#end ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+#end ul:empty{display:none}#end q{display:block;font-style:italic}#end li b{display:block}
+#score{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--soft)}#score h3{margin:0}
+#week{display:flex;gap:6px}#week span{width:30px;height:30px;border-radius:7px;background:var(--bg);color:var(--bg);display:grid;place-items:center;font-weight:800}
+#week .ok{background:#35c46f}#week .no{background:var(--red)}
+@media(min-width:780px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr}#chat{grid-column:2;grid-row:1/3}}
+@media(prefers-reduced-motion:no-preference){#log p.new{animation:in .35s both}#log p.new:last-child{animation-delay:.45s}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Con Me</h1>
+  <p id="intro">One new seller a day, the same for everyone, and as likely to be a crook as not. Ask four questions, check the answers against the facts, then pay or walk away.</p>
+  <div id="stats">
+    <div class="stat"><span>Day</span><b class="num" id="day"></b></div>
+    <div class="stat"><span>Streak</span><b class="num" id="streak"></b></div>
+    <div class="stat"><span>Questions left</span><b class="num" id="left"></b></div>
+  </div>
+</header>
+<main>
+  <section id="listing" aria-label="What is for sale"><div><h2 id="item"></h2><p id="detail"></p></div><b class="num" id="price"></b></section>
+  <section id="facts"><h3>What you know for sure</h3><ul id="known"></ul></section>
+  <section id="chat">
+    <div id="who"><svg id="face" viewBox="0 0 120 104" role="img"></svg><div><b id="name"></b><p id="place"></p></div></div>
+    <section id="end" aria-live="polite" hidden>
+      <h2 id="verdict"></h2><p id="truth"></p>
+      <ul id="lies"></ul>
+      <div id="score">
+        <h3 id="rank"></h3>
+        <div id="week" role="img"></div>
+        <p id="record"></p>
+        <div class="row"><button class="main" id="copy">Copy result</button></div>
+        <p>The next seller arrives at midnight.</p>
+      </div>
+      <h3>How you were pushed</h3>
+      <p>Honest sellers use these lines too. Only the facts tell you who is lying.</p>
+      <ul id="tricks"></ul>
+    </section>
+    <div id="log" role="log"></div>
+    <div id="asks"><h3 id="prompt"></h3><div id="questions"></div></div>
+    <div class="row" id="choice"><button id="pay"></button><button id="walk">Walk away</button></div>
+  </section>
+</main>
+<script>
+{
+// One seller a day, in this order. To add one, copy a block and put it at the end.
+// "skin" is optional.// "push" is said by honest and crooked sellers alike, so tone never gives the answer away.
+const CONS = [
+{name: 'Dex', place: 'Outside Gate 3', item: 'Velvet Static', detail: 'Halden Arena, tonight 8:00\u00a0PM\nSection 114, row F, seats 7 and 8', price: 400, unit: 'for both', gain: 600, real: 'The tickets were real.', fake: 'The tickets never existed.',
+ face: '<path d="M28 36q0-30 32-30t32 30z" fill="#4a2a78"/><path d="M26 34h78q6 0 4 7-40-5-82 1z" fill="#1d1230"/><path d="M36 47h20v5q-2 8-10 8t-10-8zM63 47h21v5q-2 8-10 8t-11-8zM54 48h11v3H54z" fill="#1d1230"/>',
+ hello: "You're the one asking about Velvet Static? Still got both tickets. What do you want to know?",
+ known: ['Tickets went on sale on 3 June.', 'Every seat in section 114 cost $140.', 'Section 114 is on the left as you face the stage.', 'Tickets exist only in the Halden app.', 'Each ticket scans once. Nobody can leave and come back in.', 'This is the first time Velvet Static has played in this city.', 'Seats like these sell for $500 each. If his are real, you gain $600.'],
+ asks: [
+  {q: 'When did you buy them?', ok: 'Third of June. I was up early the morning they went on sale.', slip: 'Back in April. I was up early the morning they went on sale.', push: "Two hours in that queue, so believe me, I'm not happy about selling.", trick: 'Sympathy', why: 'His wasted effort makes you want to be kind. It proves nothing.', fact: 'Tickets only went on sale on 3 June.'},
+  {q: 'What did you pay for them?', ok: "$280 for the pair, so yeah, I'm making a bit.", slip: "$440 for the pair, so yeah, I'm losing a bit.", push: 'I just want them to go to a real fan, and you clearly are one.', trick: 'Flattery', why: 'He has known you for a minute. The compliment is there to lower your guard.', fact: 'Two seats at $140 each cost $280.'},
+  {q: 'What is the view like?', ok: "Great. You're on the left as you face the stage, nice and low.", slip: "Great. You're on the right as you face the stage, nice and low.", push: 'Someone else asked me that ten minutes ago, by the way.', trick: 'The rival buyer', why: 'You start competing with someone you have never seen.', fact: 'Section 114 is on the left as you face the stage.'},
+  {q: 'How do I get the tickets?', ok: "Through the Halden app, the second you've paid.", slip: "I'll email you the PDFs, the second you've paid.", push: "I can't hold them, though. I'm leaving in five minutes.", trick: 'The ticking clock', why: 'Hurry leaves you no time to check anything.', fact: 'Tickets exist only in the Halden app, so there are no PDFs.'},
+  {q: "Why aren't you going?", ok: 'My sister has gone into labour. I was still in the queue outside when she rang.', slip: 'My sister has gone into labour. I was already in my seat when she rang.', push: "You'd be doing my whole family a favour.", trick: 'The favour', why: 'Saying no now feels like letting someone down.', fact: 'Each ticket scans once. If he had been in his seat, that ticket would be used up.'},
+  {q: 'Have you seen them before?', ok: "Never. It's their first time here, so this was my one shot.", slip: 'Yeah, right here last year. Best night of my life.', push: 'Once you hear them live, $400 will feel like nothing.', trick: 'Shrinking the price', why: 'He points at the feeling so that you stop looking at the number.', fact: 'Velvet Static have never played in this city before.'},
+ ]},
+{name: 'Marla', place: 'Renting out her room', item: 'Alder Street room', detail: 'Third floor, furnished\n1 June to 31 August', price: 300, unit: 'to hold it', gain: 500, real: 'The room was real, and your deposit came off the rent.', fake: 'The room was never hers to rent.',
+ face: '<circle cx="60" cy="10" r="11" fill="#7a2413"/><path d="M27 62Q20 12 60 12t33 50l-7-2q2-24-14-28-20 8-38 4-4 10 0 24z" fill="#7a2413"/><g fill="none" stroke="#1d1230" stroke-width="3"><circle cx="47" cy="50" r="8"/><circle cx="73" cy="50" r="8"/><path d="M55 50h10"/></g><circle cx="47" cy="50" r="2.5" fill="#1d1230"/><circle cx="73" cy="50" r="2.5" fill="#1d1230"/>',
+ hello: "Hi! Yes, the room is still free. It's $300 to hold it, and that comes off your rent. Ask me anything.",
+ known: ['The building opened to its first tenants two years ago.', 'Heating and water are included in every rent there.', 'Every third-floor window looks onto the courtyard.', 'Pets are banned in the whole building.', 'The building has stairs and no lift.', 'The next cheapest room costs $500 more over the summer. If hers is real, you come out $500 ahead.'],
+ asks: [
+  {q: 'How long have you lived there?', ok: 'Nearly two years. I moved in right after the building opened.', slip: 'Five years this spring. I know everyone in the building.', push: "I'm picky about who gets my room, but I have a good feeling about you.", trick: 'Being chosen', why: 'Feeling picked makes you want to live up to it.', fact: 'The building only opened to tenants two years ago.'},
+  {q: 'What are the bills like?', ok: 'About $30 a month for electricity. Heating and water are included.', slip: 'About $90 a month. Most of that is heating and water.', push: 'I could have asked for a lot more rent, honestly.', trick: 'Looking generous', why: 'She invents a higher price so that this one feels like a gift.', fact: 'Heating and water are included in every rent in the building.'},
+  {q: 'Is it noisy at night?', ok: 'Not really. The window looks onto the courtyard.', slip: 'A little. The window is right above the street, but you get used to it.', push: "I'd rather tell you everything up front.", trick: 'Sounding honest', why: 'Saying you are open is not the same as being open.', fact: 'Every third-floor window looks onto the courtyard, not the street.'},
+  {q: 'Can I bring my cat?', ok: "Sorry, no. The building doesn't allow pets.", slip: 'Of course! Mine has lived here with me the whole time.', push: "Tell you what, I'll leave you my good coffee machine.", trick: 'The small gift', why: 'A gift makes you feel that you owe something back.', fact: 'Pets are banned in the whole building.'},
+  {q: 'Can I see it first?', ok: "I'm away until Sunday, but come then. Be ready for the stairs, it's the third floor.", slip: "I'm away until Sunday, but come then. Take the lift to the third floor.", push: 'I do have two other people interested, though.', trick: 'The rival buyer', why: 'You start competing with people you have never seen.', fact: 'The building has no lift.'},
+  {q: 'When will you need it back?', ok: "The first of September. That's when my summer job ends.", slip: "The first of August. That's when my summer job ends.", push: 'Packing is chaos, so I need this settled tonight.', trick: 'The ticking clock', why: 'Hurry leaves you no time to check anything.', fact: 'Her own listing offers the room until 31 August.'},
+ ]},
+{name: 'Gus', place: 'At his market stall', item: 'Orso M2 camera', detail: 'Silver, with its lens and case\nCash only', price: 250, unit: 'as it is', gain: 350, real: 'The camera was a real Orso M2.', fake: 'The camera was a worthless copy.',
+ face: '<path d="M32 54q4 34 28 34t28-34q-6 12-16 10-12-4-24 0-10 2-16-10z" fill="#efe9e0"/><path d="M50 69q10 7 20 0" stroke="#1d1230" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M27 36q2-26 36-26 30 0 32 22l10 6q-40-6-78-2z" fill="#2f6b62"/><path d="M27 36q38-6 78 2l-2 4q-38-6-76-2z" fill="#1f4a44"/><path d="M40 45l12-2M68 43l12 2" stroke="#efe9e0" stroke-width="4" stroke-linecap="round"/><circle cx="47" cy="51" r="3" fill="#1d1230"/><circle cx="73" cy="51" r="3" fill="#1d1230"/>',
+ hello: "Ah, you spotted the Orso. Lovely thing, isn't it? Ask away.",
+ known: ['Orso made the M2 only from 1962 to 1967.', 'The M2 is fully mechanical and has no battery.', 'Every M2 was made in Turin, Italy.', 'Every M2 serial number starts with K.', 'The M2 takes 35 mm film.', 'This market opens only on Sundays.', 'Shops pay $600 for a real M2. If his is real, you gain $350.'],
+ asks: [
+  {q: 'How old is it?', ok: "It's from 1965. My father bought it new.", slip: "It's from 1974. My father bought it new.", push: 'He took every photo of my childhood with it.', trick: 'The touching story', why: 'You stop judging a camera and start judging a family.', fact: 'Orso stopped making the M2 in 1967.'},
+  {q: 'Does the battery still work?', ok: "It hasn't got one. It's all gears and springs in there.", slip: "Put a fresh one in this morning. You're ready to go.", push: "Go on, hold it. Feels right in your hand, doesn't it?", trick: 'Letting you hold it', why: 'Once it is in your hands, giving it back feels like losing it.', fact: 'The M2 is fully mechanical and has no battery.'},
+  {q: 'Where was it made?', ok: 'Turin. Nobody built them like the Italians.', slip: 'Dresden. Nobody built them like the Germans.', push: "But you knew that already. You've got an eye for this.", trick: 'Flattery', why: 'Experts hate to ask basic questions, so he makes you one.', fact: 'Every M2 was made in Turin, Italy.'},
+  {q: 'Can you read me the serial number?', ok: 'Sure, on the base here. K 20417.', slip: 'Sure, on the base here. R 20417.', push: 'Smart. Most people never think to ask.', trick: 'Praise for checking', why: 'Being told you are careful can make you stop being careful.', fact: 'Every M2 serial number starts with K.'},
+  {q: 'What film does it take?', ok: 'Ordinary 35 mm. Any photo shop has it.', slip: 'The big 120 rolls. Any photo shop has them.', push: "I'll throw in a roll if you take it right now.", trick: 'The small gift', why: 'A cheap extra distracts you from the big question.', fact: 'The M2 takes 35 mm film.'},
+  {q: 'Have you been here long?', ok: 'Every Sunday for nine years.', slip: 'Every Saturday for nine years.', push: "Ask the bread man, he'll vouch for me.", trick: 'Borrowed trust', why: 'A friend at the next stall is not proof of anything.', fact: 'This market opens only on Sundays.'},
+ ]},
+{name: 'Nina', place: 'On a marketplace app', skin: '#c68655', item: 'Pavo 12 phone', detail: 'Black, with its box and charger\nMeet at the station', price: 350, unit: 'in cash', gain: 250, real: 'The phone was hers, and it works perfectly.', fake: 'The phone was stolen, and it was blocked the next day.',
+ face: '<path d="M28 72V36Q28 8 60 8t32 28v36h-8V42q-12-2-20-12-8 10-28 12v30z" fill="#2b1a12"/><circle cx="47" cy="51" r="3" fill="#1d1230"/><circle cx="73" cy="51" r="3" fill="#1d1230"/>',
+ hello: "Hi, yes, the Pavo is still for sale. It's $350 in cash. What would you like to know?",
+ known: ['The Pavo 12 went on sale eight months ago.', 'Every Pavo 12 has 128 GB of storage.', "Pavo's warranty covers only the first owner.", 'The Pavo 13 does not come out until next spring.', 'Pavo phones work on every network and are never locked.', 'Pavo sells only through its own website.', 'A used Pavo 12 normally sells for $600. If hers is real, you gain $250.'],
+ asks: [
+  {q: 'How long have you had it?', ok: 'About six months. I ordered it a few weeks after it came out.', slip: "About two years. I've looked after it, though.", push: "Not a scratch on it. I'm fussy like that.", trick: 'Sounding careful', why: 'A careful owner sounds safe. It says nothing about whose phone it is.', fact: 'The Pavo 12 only went on sale eight months ago.'},
+  {q: 'How much storage has it got?', ok: '128 gigs, same as every Pavo 12.', slip: '256 gigs. I paid extra for the big one.', push: "At this price you won't find another.", trick: 'The bargain', why: 'A low price makes you hurry before you ask why it is low.', fact: 'Every Pavo 12 has 128 GB of storage.'},
+  {q: 'Is it still under warranty?', ok: "Not for you, sorry. Pavo's warranty stays with the first owner.", slip: 'Yes, and it passes to you. Over a year left.', push: 'Shops would charge you double. Better we both skip them.', trick: 'Us against them', why: 'A shared enemy makes a stranger feel like a friend.', fact: "Pavo's warranty covers only the first owner."},
+  {q: 'Why are you selling it?', ok: 'My job gave me a work phone, so this one lives in a drawer.', slip: "I've already moved up to the Pavo 13.", push: "I need rent money by Friday, if I'm honest.", trick: 'The sob story', why: 'Her money trouble makes you feel bad for doubting her.', fact: 'The Pavo 13 does not come out until next spring.'},
+  {q: 'Will it work with my SIM card?', ok: 'Yes. Pavos work on any network.', slip: "It's locked to Vello for now, but unlocking takes a minute.", push: 'You do need a phone this week, right?', trick: 'The leading question', why: 'Say yes to something small, and the big yes comes easier.', fact: 'Pavo phones are never locked to a network.'},
+  {q: 'Where did you buy it?', ok: "Straight from Pavo's website. They don't sell anywhere else.", slip: 'From the Pavo shop in the mall.', push: 'I can meet you in ten minutes if you bring cash.', trick: 'Making it easy', why: 'When paying is easy, checking feels like the hard option.', fact: 'Pavo sells only through its own website. There is no shop.'},
+ ]},
+{name: 'Bo', place: 'By the bike racks', skin: '#f0b78c', item: 'Kestrel Swift bike', detail: 'Red road bike, medium frame\nCash or bank transfer', price: 300, unit: 'ready to ride', gain: 350, real: 'The bike was his, and it rides beautifully.', fake: 'The bike was stolen, and its owner took it back.',
+ face: '<path d="M27 38Q27 6 60 6t33 32z" fill="#1f7a8c"/><path d="M45 14q-7 9-7 22M60 9v27M75 14q7 9 7 22" stroke="#fff3d1" stroke-width="3" fill="none" opacity=".5"/><path d="M34 38l9 30M86 38l-9 30" stroke="#1d1230" stroke-width="2" fill="none"/><circle cx="47" cy="51" r="3" fill="#1d1230"/><circle cx="73" cy="51" r="3" fill="#1d1230"/>',
+ hello: "Hey! Here for the Swift? She's a beauty. Ask me anything.",
+ known: ['The Swift first went on sale four years ago.', 'Every Swift has 18 gears.', 'Every Swift has an aluminium frame.', 'Only Hollis Cycles sells and services Kestrel bikes.', 'Hollis Cycles is closed on Mondays.', 'The Swift has built-in lights powered by the front wheel.', 'A used Swift sells for $650. If this one is his to sell, you gain $350.'],
+ asks: [
+  {q: 'How long have you had it?', ok: 'Three years. Bought it with my first pay cheque.', slip: 'Seven years, and never one problem.', push: "It's taken me to work every single day.", trick: 'The back story', why: 'A history makes the bike feel like his. Thieves can tell stories too.', fact: 'The Swift first went on sale four years ago.'},
+  {q: 'How many gears has it got?', ok: 'Eighteen. More than enough for the hills here.', slip: 'Twenty-one. More than enough for the hills here.', push: 'Take it round the car park if you like.', trick: 'The test ride', why: 'Once you have ridden it, part of you already owns it.', fact: 'Every Swift has 18 gears.'},
+  {q: 'Is it heavy?', ok: 'Light. The frame is aluminium.', slip: 'Featherlight. The frame is full carbon.', push: "You look like you ride properly, so you'll notice.", trick: 'Flattery', why: 'Praise for your skill makes you less likely to ask basic questions.', fact: 'Every Swift has an aluminium frame.'},
+  {q: 'Where did you buy it?', ok: 'Hollis Cycles. Nobody else sells them.', slip: "Online, straight from Kestrel's own site.", push: "I've lost the receipt, but who keeps those?", trick: 'Shrugging it off', why: 'He makes missing proof sound normal before you can ask for it.', fact: 'Only Hollis Cycles sells Kestrel bikes.'},
+  {q: 'When was it last serviced?', ok: 'Last Tuesday at Hollis. New chain and brake pads.', slip: 'Last Monday at Hollis. New chain and brake pads.', push: "So that's $80 of work you're getting for free.", trick: 'The free extra', why: 'A bonus makes the deal feel bigger without proving anything.', fact: 'Hollis Cycles is closed on Mondays.'},
+  {q: 'Do the lights work?', ok: "Yep. They're built in and run off the front wheel.", slip: 'Yep. Just charge them by USB once a week.', push: "I've got a guy coming at six, so it's first come, first served.", trick: 'The rival buyer', why: 'You start competing with someone you have never seen.', fact: "The Swift's lights run off the front wheel, so they never need charging."},
+ ]},
+{name: 'Zeph', place: 'In a sneaker group chat', skin: '#8d5a3b', item: 'Arc Runner 1 sneakers', detail: 'Size 42, worn twice\nSent by post after you pay', price: 220, unit: 'with postage', gain: 280, real: 'The sneakers were real, and they arrived two days later.', fake: 'He never had a real pair, and nothing arrived.',
+ face: '<path d="M29 38Q29 8 60 8t31 30z" fill="#ffc21a"/><path d="M27 31h66v10H27z" fill="#1d1230"/><circle cx="60" cy="7" r="6" fill="#1d1230"/><circle cx="47" cy="52" r="4" fill="#fff"/><circle cx="73" cy="52" r="4" fill="#fff"/><circle cx="48" cy="52" r="2" fill="#1d1230"/><circle cx="74" cy="52" r="2" fill="#1d1230"/>',
+ hello: 'Yo, you asked about the Arc Runners? Still here. What do you need to know?',
+ known: ['Only 5,000 pairs exist, each numbered inside the tongue.', 'They were sold only by raffle, never in shops.', 'The raffle was held in October.', 'Every pair came in a blue box.', 'The soles glow in the dark.', 'Each pair came with spare green laces.', 'Collectors pay $500 for a real pair. If his are real, you gain $280.'],
+ asks: [
+  {q: 'What number is your pair?', ok: "Number 3,112. It's printed inside the tongue.", slip: "Number 7,240. It's printed inside the tongue.", push: 'These only ever go up in value.', trick: 'The investment', why: 'Talk of future profit turns a purchase into a fear of missing out.', fact: 'Only 5,000 pairs exist, so no number goes above 5,000.'},
+  {q: 'How did you get them?', ok: 'Won the raffle. First thing I have ever won.', slip: 'Queued outside the shop all night for them.', push: 'Honestly, it hurts to let them go.', trick: 'Reluctance', why: 'A seller who seems unwilling makes the thing seem worth more.', fact: 'They were sold only by raffle, never in shops.'},
+  {q: 'When did you get them?', ok: 'October, the week of the raffle.', slip: 'Back in July, I think. Start of summer.', push: 'Everyone in the group knows me. Ask around.', trick: 'Borrowed trust', why: 'A crowd that knows his name has not checked his shoes.', fact: 'The raffle was held in October.'},
+  {q: 'Have you still got the box?', ok: 'Yeah, the blue one. A bit dented, sorry.', slip: 'Yeah, the orange one. Still mint.', push: "I'll double-box them so they arrive perfect.", trick: 'Extra care', why: 'Fussing over small details makes the big question feel answered.', fact: 'Every pair came in a blue box.'},
+  {q: 'What are the soles like?', ok: 'They glow in the dark. Still makes me grin.', slip: 'Plain white. Really clean.', push: 'Three people have messaged me since lunch.', trick: 'The crowd', why: 'If everyone wants it, you stop asking whether you should.', fact: 'The soles glow in the dark.'},
+  {q: 'Does anything come with them?', ok: 'The spare green laces, still sealed.', slip: 'The spare red laces, still sealed.', push: "Pay in the next hour and I'll cover the postage.", trick: 'The deadline deal', why: 'A reward for speed is a penalty for thinking.', fact: 'Each pair came with spare green laces.'},
+ ]},
+{name: 'Olive', place: 'Rehoming her kitten', skin: '#f3c6a0', item: 'Miso the kitten', detail: 'Female tabby, 12 weeks old\nVaccinated at Harbour Vets', price: 150, unit: 'rehoming fee', gain: 250, real: 'Miso was real, and she is asleep on your sofa.', fake: 'There was no kitten. The photos were taken from someone else.',
+ face: '<path d="M25 62V36Q25 7 60 7t35 29v26q-9-3-9-22-14 0-26-9-12 9-26 9 0 19-9 22z" fill="#f4d58d"/><circle cx="47" cy="51" r="3" fill="#1d1230"/><circle cx="73" cy="51" r="3" fill="#1d1230"/><circle cx="41" cy="61" r="4" fill="#d42f19" opacity=".3"/><circle cx="79" cy="61" r="4" fill="#d42f19" opacity=".3"/>',
+ hello: "Hello! Yes, Miso still needs a home. It's a $150 rehoming fee. What would you like to ask?",
+ known: ["Harbour Vets is the town's only vet, and it is closed at weekends.", 'Harbour Vets microchips every kitten it vaccinates.', 'Harbour Vets charges $60 for kitten vaccinations.', 'Olive lives in a flat on Canal Row. No flat there has a garden.', 'Her advert said the litter had four kittens.', 'Kittens like Miso cost $400 elsewhere. If Miso is real, you save $250.'],
+ asks: [
+  {q: 'When did she have her jabs?', ok: 'Last Thursday at Harbour Vets.', slip: 'Last Saturday at Harbour Vets.', push: "She was so brave. Didn't even squeak.", trick: 'The cute detail', why: 'A sweet little story makes the kitten feel real. It proves nothing.', fact: 'Harbour Vets is closed at weekends.'},
+  {q: 'Is she microchipped?', ok: 'Yes, the vet did it along with her jabs.', slip: 'Not yet. The vet said she is still too small.', push: 'I only want her to go somewhere safe.', trick: 'Good intentions', why: 'Caring words make it feel rude to ask for proof.', fact: 'Harbour Vets microchips every kitten it vaccinates.'},
+  {q: 'Why is there a fee?', ok: 'The vet charged me $60, and the rest covers her food.', slip: "The vet charged me $200, so I'm losing money.", push: 'It also keeps the time-wasters away.', trick: 'The test of seriousness', why: 'Paying becomes a way to prove you are a good person.', fact: 'Harbour Vets charges $60 for kitten vaccinations.'},
+  {q: 'Has she been outside yet?', ok: "Never. We're in a flat with no garden.", slip: 'Oh yes, she plays in my garden every afternoon.', push: "You sound like you'd give her a lovely home.", trick: 'Flattery', why: 'She praises the owner you would be, so that you feel like one already.', fact: 'Olive lives in a flat on Canal Row, and no flat there has a garden.'},
+  {q: 'How many kittens were there?', ok: 'Four. Miso is the last one left.', slip: 'Six. Miso is the last one left.', push: 'A family is coming to see her tomorrow.', trick: 'The last chance', why: 'A rival and a deadline arrive together, so you stop checking.', fact: 'Her advert said the litter had four kittens.'},
+  {q: 'Does Miso get on with other pets?', ok: "She's a sweetheart. She gets on with everyone.", slip: "He's a sweetheart. He gets on with everyone.", push: 'I cried when I wrote the advert, you know.', trick: 'Tears', why: 'Her sadness makes doubting her feel cruel.', fact: 'The advert says Miso is female, but Olive called her "he".'},
+ ]},
+]
+const ASKS = 4, LIES = 2
+const LINK = 'https://playconme.github.io' // the game's public address, added to copied results once it has one
+const LAUNCH = new Date(2026, 11, 28) // day 1, from midnight on each player's own clock
+const RANKS = [[0, 'Easy Mark'], [3, 'Sharp Eye'], [7, 'Hard to Fool'], [14, 'Fraud Hunter'], [30, 'Human Lie Detector']]
+const $ = id => document.getElementById(id)
+const usd = n => '$' + n.toLocaleString('en-US')
+const key = d => d.toLocaleDateString('en-CA') // the player's local date, like 2026-12-28
+const back = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - n)
+const dayNo = d => Math.max(1, Math.round((back(d, 0) - LAUNCH) / 864e5) + 1)
+
+for (const c of CONS) console.assert(c.asks.length === 6 && c.asks.every(a => a.q && a.ok && a.slip && a.ok !== a.slip && a.push && a.trick && a.why && a.fact), c.name)
+
+// Seeded by the day number, so every player gets the same seller, role and lies that day.
+function plan(n) {
+  let s = n * 19
+  const rnd = () => { let t = s += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+  const crook = rnd() < .5, pool = [0, 1, 2, 3, 4, 5]
+  const lies = Array.from({length: LIES}, () => pool.splice(Math.floor(rnd() * pool.length), 1)[0])
+  // shortcut: sellers repeat once the list runs out, add new ones at the end before then.
+  return {con: CONS[(n - 1) % CONS.length], crook, lies}
+}
+
+// [current streak, best streak, sellers read right]. A wrong call or a missed day ends a streak.
+function stats(R, now) {
+  const ok = d => R[key(d)]?.ok === true
+  let streak = 0, best = 0, run = 0, right = 0
+  for (let d = R[key(now)]?.ok == null ? back(now, 1) : now; ok(d); d = back(d, 1)) streak++
+  for (const k of Object.keys(R).sort()) {
+    run = R[k]?.ok === true ? (ok(back(new Date(k + 'T00:00'), 1)) ? run + 1 : 1) : 0
+    best = Math.max(best, run)
+    if (run) right++
+  }
+  return [streak, best, right]
+}
+console.assert(stats({'2026-01-01': {ok: true}, '2026-01-02': {ok: true}, '2026-01-03': {ok: false}, '2026-01-04': {ok: true}}, new Date(2026, 0, 5)).join() === '1,2,3', 'stats')
+
+// shortcut: the day is fixed when the page loads, so a page left open past midnight still shows yesterday's seller.
+const NOW = new Date(), TODAY = key(NOW)
+// Adding #day-5 to the address previews that day's seller. Nothing is saved.
+const PREVIEW = +location.hash.match(/^#day-(\d+)$/)?.[1] || 0
+const N = PREVIEW || dayNo(NOW), {con: C, crook: CROOK, lies: LIED} = plan(N)
+let R = {}, S = {asked: [], paid: null}
+
+function load() {
+  try { const r = JSON.parse(localStorage.getItem('conme')); return r && typeof r === 'object' && !Array.isArray(r) ? r : {} } catch { return {} }
+}
+// Runs after every question too, so reloading gives no extra questions and no second try.
+function save() {
+  if (PREVIEW) return
+  R[TODAY] = S.paid === null ? {asked: S.asked} : {asked: S.asked, paid: S.paid, ok: S.paid !== CROOK}
+  // shortcut: kept in this browser only, so clearing its data or changing phone loses the streak. Needs accounts to fix.
+  try { localStorage.setItem('conme', JSON.stringify(R)) } catch {}
+}
+
+const lied = i => CROOK && LIED.includes(i)
+const el = (tag, text, cls = '') => Object.assign(document.createElement(tag), {textContent: text, className: cls})
+const item = (title, quote, note) => { const li = el('li', ''); li.append(el('b', title), el('q', quote), el('p', note)); return li }
+// The last seven days, oldest first: true, false, or undefined for a day not played.
+const week = () => [6, 5, 4, 3, 2, 1, 0].map(i => back(NOW, i)).filter(d => d >= LAUNCH).map(d => R[key(d)]?.ok)
+
+function render(fresh) {
+  const over = S.paid !== null, left = ASKS - S.asked.length
+  $('streak').textContent = stats(R, NOW)[0]
+  $('left').textContent = left
+  $('log').replaceChildren(el('p', C.hello), ...S.asked.flatMap((i, n) => {
+    const a = C.asks[i], cls = fresh && n === S.asked.length - 1 ? ' new' : ''
+    return [el('p', a.q, 'me' + cls), el('p', `${lied(i) ? a.slip : a.ok} ${a.push}`, cls)]
+  }))
+  $('asks').hidden = $('choice').hidden = over
+  $('end').hidden = !over
+  $('prompt').textContent = left ? `Ask ${C.name}` : 'No questions left. What do you do?'
+  $('questions').replaceChildren(...(left ? C.asks.flatMap((a, i) => S.asked.includes(i) ? [] : Object.assign(el('button', a.q), {onclick: () => ask(i)})) : []))
+  $('pay').disabled = $('walk').disabled = !S.asked.length
+  if (over) renderEnd()
+}
+function renderEnd() {
+  const [streak, best, right] = stats(R, NOW), next = RANKS.find(r => r[0] > streak), days = week()
+  $('verdict').textContent = CROOK ? (S.paid ? `${C.name} conned you` : `You caught ${C.name}`) : (S.paid ? `${C.name} was honest. Good call.` : `${C.name} was telling the truth`)
+  $('truth').textContent = `${CROOK ? C.fake : C.real} ${S.paid ? (CROOK ? `You lost ${usd(C.price)}.` : `You came out ${usd(C.gain)} ahead.`) : CROOK ? 'You kept your cash.' : `You missed out on ${usd(C.gain)}.`}`
+  $('lies').replaceChildren(...(CROOK ? LIED.map(i => item(S.asked.includes(i) ? 'A lie you were told' : `A lie you would have heard if you'd asked "${C.asks[i].q}"`, C.asks[i].slip, C.asks[i].fact)) : []))
+  $('tricks').replaceChildren(...S.asked.map(i => item(C.asks[i].trick, C.asks[i].push, C.asks[i].why)))
+  $('score').hidden = !!PREVIEW
+  $('rank').textContent = `Your rank: ${RANKS.findLast(r => streak >= r[0])[1]}`
+  $('week').replaceChildren(...days.map(r => el('span', r == null ? '' : r ? '\u2713' : '\u2715', r == null ? '' : r ? 'ok' : 'no')))
+  $('week').ariaLabel = 'Your last days, oldest first: ' + days.map(r => r == null ? 'missed' : r ? 'right' : 'wrong').join(', ')
+  $('record').textContent = `Best streak: ${best}. Sellers read right: ${right}.${next ? ` ${next[0] - streak} more in a row makes you ${next[1]}.` : ''}`
+}
+// Never says whether the seller was honest, so it spoils nothing for friends.
+function shareText() {
+  const streak = stats(R, NOW)[0], n = S.asked.length, ok = S.paid !== CROOK
+  return [`Con Me, day ${N}`, `${ok ? `Read ${C.name} right with` : `Got ${C.name} wrong after`} ${n} question${n > 1 ? 's' : ''}`,
+    week().map(r => r == null ? '\u2b1c' : r ? '\u{1f7e9}' : '\u{1f7e5}').join(''),
+    (streak > 1 ? `${streak} in a row. ` : '') + (ok ? 'Can you beat me?' : 'Can you do better?'), LINK].filter(Boolean).join('\n')
+}
+function ask(i) {
+  S.asked.push(i)
+  save()
+  render(true)
+  const next = $('questions').querySelector('button') || $('pay')
+  next.focus({preventScroll: true})
+  $('choice').scrollIntoView({block: 'nearest'})
+}
+function decide(paid) {
+  S.paid = paid
+  save()
+  render()
+  $('chat').scrollIntoView({block: 'start'})
+}
+$('pay').onclick = () => decide(true)
+$('walk').onclick = () => decide(false)
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(shareText()); $('copy').textContent = 'Copied' } catch { $('copy').textContent = 'Copy blocked' }
+  setTimeout(() => $('copy').textContent = 'Copy result', 1500)
+}
+
+function boot(d) {
+  R = {...d?.R, ...load()}
+  const t = !PREVIEW && R[TODAY]
+  if (Array.isArray(t?.asked) && t.asked.length <= ASKS && t.asked.every(i => C.asks[i])) S = {asked: t.asked, paid: typeof t.paid === 'boolean' ? t.paid : null}
+  if (PREVIEW) $('intro').textContent = `Preview of day ${N}. Nothing is saved, and it does not count.`
+  $('day').textContent = N
+  $('item').textContent = C.item; $('detail').textContent = C.detail; $('price').replaceChildren(usd(C.price), el('span', C.unit))
+  $('name').textContent = C.name; $('place').textContent = C.place
+  $('pay').textContent = `Pay ${usd(C.price)}`
+  $('known').replaceChildren(...C.known.map(k => el('li', k)))
+  const skin = C.skin || '#e79c67'
+  $('face').setAttribute('aria-label', `Drawing of ${C.name}`)
+  $('face').innerHTML = `<path d="M8 104c2-24 22-30 52-30s50 6 52 30z" fill="#0a0a0a"/><path d="M60 74l-16 4 16 26 16-26z" fill="#f3ede2"/><path d="M46 62h28v16q-14 12-28 0z" fill="${skin}"/><path d="M46 62h28v16q-14 12-28 0z" fill="#1d1230" opacity=".2"/><path d="M32 34h56v20q-4 24-28 24T32 54z" fill="${skin}"/><path d="M50 68q12 5 20-4" stroke="#1d1230" stroke-width="3" fill="none" stroke-linecap="round"/>` + C.face
+  render()
+}
+// Only on claude.ai: keeps the results in memory when the page is updated, in case the browser's storage is off.
+const hot = window.claude?.hot
+hot?.snapshot?.(() => ({R}))
+hot?.ready ? hot.ready(boot) : boot(hot?.data)
+}
+</script>
+</body>
+</html>
