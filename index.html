@@ -27,7 +27,7 @@ main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 #listing{background:var(--stub);color:var(--bg);border-radius:14px;padding:16px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;
   -webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
   mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
-#listing h2{font-size:24px}#listing p{white-space:pre-line}#price span{display:block;font:600 14px/1.3 Archivo,system-ui,sans-serif}#price{align-self:center;border-left:2px dashed var(--bg);padding-left:16px}
+#listing h2{font-size:24px}#listing small{display:block;font-size:14px;font-weight:800}#listing p{white-space:pre-line}#price span{display:block;font:600 14px/1.3 Archivo,system-ui,sans-serif}#price{align-self:center;border-left:2px dashed var(--bg);padding-left:16px}
 #facts ul{margin:0;padding-left:20px}#facts li{margin:4px 0}
 #chat{background:var(--panel);border:1px solid #2e2e2e;border-radius:18px;overflow:hidden}
 #who{display:flex;gap:12px;align-items:end;padding:10px 16px 0;background:var(--red);color:var(--bg)}
@@ -48,23 +48,38 @@ button:disabled{opacity:.45;cursor:default}
 #score{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--soft)}#score h3{margin:0}
 #week{display:flex;gap:6px}#week span{width:30px;height:30px;border-radius:7px;background:var(--bg);color:var(--bg);display:grid;place-items:center;font-weight:800}
 #week .ok{background:#35c46f}#week .no{background:var(--red)}
-@media(min-width:780px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr}#chat{grid-column:2;grid-row:1/3}}
+summary{cursor:pointer;font-weight:800;padding:11px 0}
+#how{flex:1 1 100%;background:var(--panel);border:1px solid #2e2e2e;border-radius:14px;padding:0 16px}
+#how ol{margin:0 0 14px;padding-left:22px;display:grid;gap:6px;max-width:75ch}
+#facts p{margin-bottom:6px}
+#peek{background:var(--soft);border-radius:12px;padding:0 14px}#peek ul{margin:6px 0 12px;padding-left:20px}
+@media(min-width:780px){#peek{display:none}#how ol{grid-template-columns:1fr 1fr;column-gap:36px;max-width:none}main{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr}#chat{grid-column:2;grid-row:1/3}}
 @media(prefers-reduced-motion:no-preference){#log p.new{animation:in .35s both}#log p.new:last-child{animation-delay:.45s}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
 </style>
 </head>
 <body>
 <header>
   <h1>Con Me</h1>
-  <p id="intro">One new seller a day, the same for everyone, and as likely to be a crook as not. Ask four questions, check the answers against the facts, then pay or walk away.</p>
+  <p id="intro">Is today's seller honest, or a crook? Ask questions, catch the lies, then pay or walk away.</p>
   <div id="stats">
     <div class="stat"><span>Day</span><b class="num" id="day"></b></div>
     <div class="stat"><span>Streak</span><b class="num" id="streak"></b></div>
     <div class="stat"><span>Questions left</span><b class="num" id="left"></b></div>
   </div>
+  <details id="how">
+    <summary>How to play</summary>
+    <ol>
+      <li><b>Meet today's seller.</b> A new one arrives each day, the same for everyone. Each is either honest or a crook.</li>
+      <li><b>Ask up to four of the six questions.</b> A crook lies in two of the six answers. An honest seller never lies. You can decide early, but the questions you skip may hide the lies.</li>
+      <li><b>Check each answer.</b> A lie always contradicts a fact or the listing card. Pressure and flattery prove nothing, because honest sellers use them too.</li>
+      <li><b>Make your call.</b> Paying an honest seller is right. Walking away from a crook is right. The money is pretend, and you get one try a day.</li>
+      <li><b>Build a streak.</b> Each right call adds one. A wrong call or a missed day resets it to zero.</li>
+    </ol>
+  </details>
 </header>
 <main>
-  <section id="listing" aria-label="What is for sale"><div><h2 id="item"></h2><p id="detail"></p></div><b class="num" id="price"></b></section>
-  <section id="facts"><h3>What you know for sure</h3><ul id="known"></ul></section>
+  <section id="listing" aria-label="What is for sale"><div><small>The listing</small><h2 id="item"></h2><p id="detail"></p></div><b class="num" id="price"></b></section>
+  <section id="facts"><h3>What you know for sure</h3><p>A crook's lies contradict these facts or the listing.</p><ul id="known"></ul></section>
   <section id="chat">
     <div id="who"><svg id="face" viewBox="0 0 120 104" role="img"></svg><div><b id="name"></b><p id="place"></p></div></div>
     <section id="end" aria-live="polite" hidden>
@@ -82,7 +97,11 @@ button:disabled{opacity:.45;cursor:default}
       <ul id="tricks"></ul>
     </section>
     <div id="log" role="log"></div>
-    <div id="asks"><h3 id="prompt"></h3><div id="questions"></div></div>
+    <div id="asks">
+      <details id="peek"><summary>Check the facts and listing</summary><p id="peekItem"></p><ul id="known2"></ul></details>
+      <h3 id="prompt"></h3><div id="questions"></div>
+      <p id="hint"></p>
+    </div>
     <div class="row" id="choice"><button id="pay"></button><button id="walk">Walk away</button></div>
   </section>
 </main>
@@ -246,7 +265,8 @@ function render(fresh) {
   }))
   $('asks').hidden = $('choice').hidden = over
   $('end').hidden = !over
-  $('prompt').textContent = left ? `Ask ${C.name}` : 'No questions left. What do you do?'
+  $('prompt').textContent = left ? `Ask ${C.name}: ${left} question${left > 1 ? 's' : ''} left` : 'No questions left. Time to decide.'
+  $('hint').textContent = S.asked.length ? 'Honest? Pay. Crook? Walk away. The money is pretend, and you get one try.' : 'Ask at least one question to unlock Pay and Walk away.'
   $('questions').replaceChildren(...(left ? C.asks.flatMap((a, i) => S.asked.includes(i) ? [] : Object.assign(el('button', a.q), {onclick: () => ask(i)})) : []))
   $('pay').disabled = $('walk').disabled = !S.asked.length
   if (over) renderEnd()
@@ -300,7 +320,9 @@ function boot(d) {
   $('item').textContent = C.item; $('detail').textContent = C.detail; $('price').replaceChildren(usd(C.price), el('span', C.unit))
   $('name').textContent = C.name; $('place').textContent = C.place
   $('pay').textContent = `Pay ${usd(C.price)}`
-  $('known').replaceChildren(...C.known.map(k => el('li', k)))
+  for (const id of ['known', 'known2']) $(id).replaceChildren(...C.known.map(k => el('li', k)))
+  $('peekItem').textContent = `${C.item}: ${C.detail.replace('\n', '. ')}.`
+  $('how').open = !PREVIEW && !Object.keys(R).length // open until the first round is played
   const skin = C.skin || '#e79c67'
   $('face').setAttribute('aria-label', `Drawing of ${C.name}`)
   $('face').innerHTML = `<path d="M8 104c2-24 22-30 52-30s50 6 52 30z" fill="#0a0a0a"/><path d="M60 74l-16 4 16 26 16-26z" fill="#f3ede2"/><path d="M46 62h28v16q-14 12-28 0z" fill="${skin}"/><path d="M46 62h28v16q-14 12-28 0z" fill="#1d1230" opacity=".2"/><path d="M32 34h56v20q-4 24-28 24T32 54z" fill="${skin}"/><path d="M50 68q12 5 20-4" stroke="#1d1230" stroke-width="3" fill="none" stroke-linecap="round"/>` + C.face
