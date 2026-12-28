@@ -52,7 +52,10 @@ summary{cursor:pointer;font-weight:800;padding:11px 0}
 #how{flex:1 1 100%;background:var(--panel);border:1px solid #2e2e2e;border-radius:14px;padding:0 16px}
 #how ol{margin:0 0 14px;padding-left:22px;display:grid;gap:6px;max-width:75ch}
 #facts p{margin-bottom:6px}
-#peek{background:var(--soft);border-radius:12px;padding:0 14px}#peek ul{margin:6px 0 12px;padding-left:20px}
+#peek{background:var(--soft);border-radius:12px;padding:0 14px}#peek ul{margin:6px 0;padding-left:20px}#peek li{margin:3px 0}#peekItem{padding-bottom:12px}
+#log p{scroll-margin-top:12px}
+@media(max-width:779px){#facts{display:none}#how ol{font-size:15px}}
+@media(max-width:359px){#listing{padding:14px 16px}#listing h2{font-size:20px;overflow-wrap:anywhere}}
 @media(min-width:780px){#peek{display:none}#how ol{grid-template-columns:1fr 1fr;column-gap:36px;max-width:none}main{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr}#chat{grid-column:2;grid-row:1/3}}
 @media(prefers-reduced-motion:no-preference){#log p.new{animation:in .35s both}#log p.new:last-child{animation-delay:.45s}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
 </style>
@@ -69,11 +72,11 @@ summary{cursor:pointer;font-weight:800;padding:11px 0}
   <details id="how">
     <summary>How to play</summary>
     <ol>
-      <li><b>Meet today's seller.</b> A new one arrives each day, the same for everyone. Each is either honest or a crook.</li>
-      <li><b>Ask up to four of the six questions.</b> A crook lies in two of the six answers. An honest seller never lies. You can decide early, but the questions you skip may hide the lies.</li>
-      <li><b>Check each answer.</b> A lie always contradicts a fact or the listing card. Pressure and flattery prove nothing, because honest sellers use them too.</li>
-      <li><b>Make your call.</b> Paying an honest seller is right. Walking away from a crook is right. The money is pretend, and you get one try a day.</li>
-      <li><b>Build a streak.</b> Each right call adds one. A wrong call or a missed day resets it to zero.</li>
+      <li><b>Meet today's seller.</b> New each day, the same for everyone. Honest or a crook.</li>
+      <li><b>Ask up to four of six questions.</b> A crook lies in two of the six answers. An honest seller never lies.</li>
+      <li><b>Check the facts.</b> A lie always contradicts a fact or the listing. Flattery and pressure prove nothing.</li>
+      <li><b>Pay or walk away.</b> To get it right, pay an honest seller or walk away from a crook. Pretend money, one try a day.</li>
+      <li><b>Build a streak.</b> A right call adds one. A wrong call or a missed day resets it.</li>
     </ol>
   </details>
 </header>
@@ -98,7 +101,7 @@ summary{cursor:pointer;font-weight:800;padding:11px 0}
     </section>
     <div id="log" role="log"></div>
     <div id="asks">
-      <details id="peek"><summary>Check the facts and listing</summary><p id="peekItem"></p><ul id="known2"></ul></details>
+      <details id="peek" open><summary>What you know for sure</summary><p>A crook's lies contradict these facts or the listing.</p><ul id="known2"></ul><p id="peekItem"></p></details>
       <h3 id="prompt"></h3><div id="questions"></div>
       <p id="hint"></p>
     </div>
@@ -296,7 +299,8 @@ function ask(i) {
   render(true)
   const next = $('questions').querySelector('button') || $('pay')
   next.focus({preventScroll: true})
-  $('choice').scrollIntoView({block: 'nearest'})
+  if (matchMedia('(min-width:780px)').matches) $('choice').scrollIntoView({block: 'nearest'})
+  else $('log').lastChild.previousSibling.scrollIntoView({block: 'start'}) // phone: question on top, then its answer, the facts and the next questions
 }
 function decide(paid) {
   S.paid = paid
@@ -321,7 +325,7 @@ function boot(d) {
   $('name').textContent = C.name; $('place').textContent = C.place
   $('pay').textContent = `Pay ${usd(C.price)}`
   for (const id of ['known', 'known2']) $(id).replaceChildren(...C.known.map(k => el('li', k)))
-  $('peekItem').textContent = `${C.item}: ${C.detail.replace('\n', '. ')}.`
+  $('peekItem').textContent = `The listing: ${C.item}. ${C.detail.replace('\n', '. ')}. ${usd(C.price)} ${C.unit}.`
   $('how').open = !PREVIEW && !Object.keys(R).length // open until the first round is played
   const skin = C.skin || '#e79c67'
   $('face').setAttribute('aria-label', `Drawing of ${C.name}`)
